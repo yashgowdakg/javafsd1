@@ -1,0 +1,22 @@
+<div class="page-heading">
+  <div><div class="eyebrow">PEOPLE DIRECTORY</div><h1>{{ isEdit() ? 'Edit employee' : 'Add employee' }}</h1><p class="subtitle">{{ isEdit() ? 'Update this employee’s information.' : 'Create a new employee record for your organisation.' }}</p></div>
+  <a class="btn btn-secondary" routerLink="/employees">← Back to employees</a>
+</div>
+
+@if (loading()) {
+  <div class="panel form-panel loading-state"><span class="spinner"></span> Loading employee details...</div>
+} @else {
+  <section class="panel form-panel">
+    <div class="form-panel-heading"><div class="form-icon">♙</div><div><h2>Employee information</h2><p class="panel-subtitle">Fields marked with * are required.</p></div></div>
+    @if (errorMessage()) { <div class="alert alert-error">{{ errorMessage() }}</div> }
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <label class="field"><span>Full name <b>*</b></span><input formControlName="name" type="text" placeholder="e.g. Aditi Sharma" autocomplete="name"><small class="field-error">@if (form.controls.name.touched && form.controls.name.invalid) { Enter a name (2–80 characters). }</small></label>
+        <label class="field"><span>Department <b>*</b></span><input formControlName="dept" type="text" placeholder="e.g. Engineering"><small class="field-error">@if (form.controls.dept.touched && form.controls.dept.invalid) { Department is required. }</small></label>
+        <label class="field"><span>Age <b>*</b></span><input formControlName="age" type="number" min="18" max="100" placeholder="e.g. 25"><small class="field-hint">Must be between 18 and 100.</small><small class="field-error">@if (form.controls.age.touched && form.controls.age.invalid) { Enter a valid age (18–100). }</small></label>
+        <label class="field"><span>Monthly salary (₹) <b>*</b></span><input formControlName="salary" type="number" min="0" step="0.01" placeholder="e.g. 45000"><small class="field-hint">Enter the monthly salary in INR.</small><small class="field-error">@if (form.controls.salary.touched && form.controls.salary.invalid) { Salary must be zero or more. }</small></label>
+      </div>
+      <div class="form-actions"><a class="btn btn-secondary" routerLink="/employees">Cancel</a><button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : (isEdit() ? 'Save changes' : 'Create employee') }} <span>→</span></button></div>
+    </form>
+  </section>
+}

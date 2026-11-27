@@ -1,0 +1,64 @@
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">PEOPLE DIRECTORY</div>
+    <h1>Employees</h1>
+    <p class="subtitle">Manage your people, roles and employee information.</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/employees/new"><span>＋</span> Add employee</a>
+</div>
+
+<div class="stats-grid">
+  <article class="stat-card">
+    <div class="stat-top"><span>Total employees</span><span class="stat-icon purple">♙</span></div>
+    <strong>{{ employees().length }}</strong><small>People in your organisation</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top"><span>Departments</span><span class="stat-icon blue">▤</span></div>
+   <strong>{{ departmentCount() }}</strong><small>Unique departments</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top"><span>Monthly payroll</span><span class="stat-icon green">₹</span></div>
+    <strong>{{ totalPayroll() | currency:'INR':'symbol':'1.0-0' }}</strong><small>Based on listed salaries</small>
+  </article>
+</div>
+
+@if (successMessage()) { <div class="alert alert-success">{{ successMessage() }}</div> }
+@if (errorMessage()) { <div class="alert alert-error"><strong>Something went wrong.</strong> {{ errorMessage() }} <button class="text-button" (click)="loadEmployees()">Retry</button></div> }
+
+<section class="panel">
+  <div class="panel-header">
+    <div><h2>All employees</h2><p class="panel-subtitle">A complete list of your team members</p></div>
+    <button class="btn btn-secondary btn-small" (click)="loadEmployees()" [disabled]="loading()">↻ Refresh</button>
+  </div>
+  <div class="table-toolbar">
+    <div class="search-box"><span>⌕</span><input type="search" placeholder="Search by name, department or ID..." [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)"></div>
+    <span class="result-count">{{ filteredEmployees().length }} of {{ employees().length }} employees</span>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state"><span class="spinner"></span> Loading employees...</div>
+  } @else if (!errorMessage() && employees().length === 0) {
+    <div class="empty-state"><div class="empty-icon">♙</div><h3>No employees yet</h3><p>Add your first employee to get started.</p><a class="btn btn-primary" routerLink="/employees/new">Add employee</a></div>
+  } @else if (filteredEmployees().length === 0) {
+    <div class="empty-state compact-empty"><h3>No matching employees</h3><p>Try another name, department or ID.</p></div>
+  } @else {
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>EMPLOYEE</th><th>EMPLOYEE ID</th><th>DEPARTMENT</th><th>AGE</th><th>MONTHLY SALARY</th><th class="actions-heading">ACTIONS</th></tr></thead>
+        <tbody>
+          @for (employee of filteredEmployees(); track employee.id ?? employee.name) {
+            <tr>
+              <td><div class="employee-cell"><div class="employee-avatar">{{ employee.name.charAt(0).toUpperCase() }}</div><div><strong>{{ employee.name }}</strong><small>Team member</small></div></div></td>
+              <td><span class="id-pill">#{{ employee.id ?? '—' }}</span></td>
+              <td><span class="dept-pill">{{ employee.dept }}</span></td>
+              <td>{{ employee.age }} yrs</td>
+              <td class="salary">{{ employee.salary | currency:'INR':'symbol':'1.0-0' }}</td>
+              <td><div class="row-actions"><a class="action-link" [routerLink]="['/employees', employee.id, 'edit']">Edit</a><button class="delete-link" (click)="deleteEmployee(employee)" [disabled]="deletingId() === employee.id">{{ deletingId() === employee.id ? 'Deleting…' : 'Delete' }}</button></div></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+<div class="list-footnote">Employee records are loaded live from your Spring Boot backend.</div>
